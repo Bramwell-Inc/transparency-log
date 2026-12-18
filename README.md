@@ -1,99 +1,68 @@
-# Bramwell Daily Transparency Log
+# Bramwell C2SP Transparency Log
 
-Append-only public log of daily Ed25519-signed Merkle root checkpoints and OpenTimestamps proofs anchored to Bitcoin.
+Append-only public transparency log implementing the standard **C2SP Transparency Log** specification (`c2sp.org/tlog-checkpoint` + `c2sp.org/tlog-tiles` + `c2sp.org/signed-note` over RFC 6962 Merkle trees), with multi-calendar OpenTimestamps Bitcoin anchoring on top.
 
-- **Production JWKS:** https://bramwell.ai/.well-known/jwks.json
+- **Log Origin:** `bramwell.ai/tlog/v1`
+- **Production Ed25519 JWKS:** https://bramwell.ai/.well-known/jwks.json
+- **Live C2SP Checkpoint:** https://bramwell-collector-production.up.railway.app/tlog/checkpoint
+- **Live C2SP Verification Key (`vkey`):** https://bramwell-collector-production.up.railway.app/tlog/vkey
 - **Online Verifier:** https://bramwell.ai/verify/
 - **Engine & Route Change Log:** https://machinerelations.ai/index/engine-changes
 - **Independence & Conflicts Disclosure:** https://bramwell.ai/conflicts/
 
-## Privacy boundary: daily roots only (zero private hashes)
+## Standard C2SP Format & External Witness Cosigning
 
-Each daily checkpoint (`daily/YYYY-MM-DD.json`) commits ONLY to that day's public records:
+Bramwell emits standard C2SP checkpoints and static tiles (`tile/0/...`, `tile/1/...`, `tile/entries/...`) with mathematical RFC 6962 inclusion and consistency proofs so:
 
-- Public calibration observation receipts
-- Public Machine Relations Index (MRI) release manifests
-- Public Engine & Route Change Log snapshots
+1. Any off-the-shelf C2SP / `sumdb` / `note` verifier can prove inclusion and append-only consistency independently.
+2. Third-party witnesses can cosign Bramwell's checkpoints using `c2sp.org/tlog-cosignature`.
+3. Every synced checkpoint root is anchored across **all four** independent OpenTimestamps Bitcoin calendars (`alice.btc.calendar.opentimestamps.org`, `bob.btc.calendar.opentimestamps.org`, `finney.calendar.eternitywall.com`, `ots.btc.catallaxy.com`).
 
-**This repository never contains per-receipt hashes, prompt text, domain lists, or customer identifiers from Private Mode or commissioned runs.** Daily roots over public records only — zero private hashes.
+## Privacy & Non-Leakage Boundary
 
-## Directory & file schema
+- **Public records** (Machine Relations Index releases, Engine & Route Change Log snapshots, commit-only `bramwell_receipt_v3` calibration commitments, and signed supersession notices) commit hashes and counts only — never raw search queries, cited URLs, or private MRI question text.
+- **Private & paid customer records** (`att_...`, `wit_...`, `hist_...`, Private Mode runs) are committed exclusively via **salted opaque SHA-256 commitments** (`SHA-256(payload_sha256 || ":" || salt)`), allowing the holder of a private receipt to prove inclusion against the public C2SP root without revealing customer identity, query text, or domain names.
+
+## Genesis Archive Honesty Rule
+
+`genesis/archive-2026-12-18.json` anchors all historical Machine Relations Index releases (`2026-07-13` through `2026-12-18`) into the C2SP log and Bitcoin on **2026-12-18**.
+
+- **What the Bitcoin anchor proves:** These exact release hashes existed **no later than 2026-12-18**.
+- **What it never claims:** Bramwell never claims a Bitcoin anchor date prior to `2026-12-17`. For each historical release prior to `2026-12-17`, the archive cites its **earliest independent outside witness** (GitHub commit push record, Vercel deployment record, and/or Wayback Machine capture where available).
+
+## Directory Layout
 
 ```text
+tlog/
+  vkey                       # c2sp.org/signed-note Ed25519 verification key
+  checkpoint                 # Latest signed c2sp.org/tlog-checkpoint note
+  checkpoint.ots             # Multi-calendar OpenTimestamps proof over checkpoint root
+  checkpoints/
+    tree-<N>.txt             # Immutable historical checkpoint snapshots
+    tree-<N>.ots             # Immutable historical Bitcoin .ots proofs
+  tile/
+    0/...                    # Level-0 RFC 6962 hash tiles (256 x 32-byte hashes per full tile)
+    1/...                    # Level-1 RFC 6962 hash tiles
+    entries/...              # Canonical leaf data tiles
+genesis/
+  archive-2026-12-18.json    # Complete historical MRI release archive + earliest outside witnesses
 daily/
-  YYYY-MM-DD.json   # Signed daily transparency checkpoint (bramwell_transparency_checkpoint_v1)
-  YYYY-MM-DD.ots    # OpenTimestamps proof anchoring daily/YYYY-MM-DD.json to Bitcoin
+  YYYY-MM-DD.json            # Append-only signed daily transparency checkpoint (never overwritten)
+  YYYY-MM-DD.ots             # Multi-calendar OpenTimestamps Bitcoin proof
+verify-c2sp.mjs              # Zero-dependency Node.js offline verifier for the entire log
 ```
 
-Each `daily/YYYY-MM-DD.json` follows the `bramwell_transparency_checkpoint_v1` envelope:
-
-```json
-{
-  "schema": "bramwell_transparency_checkpoint_v1",
-  "checkpoint_id": "chk_YYYY-MM-DD",
-  "verify_url": "https://bramwell.ai/verify/chk_YYYY-MM-DD",
-  "jwks_url": "https://bramwell.ai/.well-known/jwks.json",
-  "payload_sha256": "<sha256-of-canonical-checkpoint>",
-  "signature": {
-    "alg": "EdDSA",
-    "typ": "bramwell-transparency-checkpoint+jws",
-    "kid": "MXsdJ3GSu-_05tNk7Viqne",
-    "jws": "<header>.<payload>.<signature>",
-    "signed_at": "YYYY-MM-DDTHH:MM:SSZ"
-  },
-  "checkpoint": {
-    "checkpoint_id": "chk_YYYY-MM-DD",
-    "date": "YYYY-MM-DD",
-    "merkle_root_sha256": "<64-hex-sha256-merkle-root>",
-    "included_count": 12,
-    "scope": "public_records_only"
-  }
-}
-```
-
-## Verify Ed25519 signatures against `/.well-known/jwks.json`
-
-### Online
-
-Open `https://bramwell.ai/verify/chk_YYYY-MM-DD` (or `GET https://bramwell.ai/api/verify/chk_YYYY-MM-DD`).
-
-### Offline with Node.js (zero dependencies)
+## Verify Locally (Zero Dependencies)
 
 ```bash
-node -e '
-const fs = require("node:fs");
-const crypto = require("node:crypto");
+# 1. Verify C2SP vkey, checkpoint Ed25519 signature, every tile leaf hash, and exact RFC 6962 Merkle root:
+node verify-c2sp.mjs
 
-(async () => {
-  const file = process.argv[1];
-  const doc = JSON.parse(fs.readFileSync(file, "utf8"));
-  const jwks = await (await fetch("https://bramwell.ai/.well-known/jwks.json")).json();
-  const [headerB64, payloadB64, sigB64] = doc.signature.jws.split(".");
-  const header = JSON.parse(Buffer.from(headerB64, "base64url").toString("utf8"));
-  const jwk = jwks.keys.find((k) => k.kid === header.kid);
-  if (!jwk) throw new Error(`Unknown kid: ${header.kid}`);
-  const pub = crypto.createPublicKey({ key: { kty: "OKP", crv: "Ed25519", x: jwk.x }, format: "jwk" });
-  const ok = crypto.verify(null, Buffer.from(`${headerB64}.${payloadB64}`), pub, Buffer.from(sigB64, "base64url"));
-  if (!ok) throw new Error("Ed25519 signature verification FAILED");
-  const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
-  console.log("VERIFIED:", { kid: header.kid, checkpoint_id: payload.checkpoint_id, merkle_root_sha256: payload.merkle_root_sha256 });
-})();
-' daily/YYYY-MM-DD.json
+# 2. Verify Bitcoin OpenTimestamps proof against a checkpoint root digest:
+ots verify -d <64_hex_root_hash> tlog/checkpoint.ots
+# or for a historical daily root:
+ots verify -d <64_hex_daily_merkle_root> daily/2026-12-17.ots
 ```
-
-## Verify OpenTimestamps proofs (`ots verify`)
-
-Install the OpenTimestamps client (`pip install opentimestamps-client` or `brew install opentimestamps-client`):
-
-```bash
-# Upgrade a pending calendar attestation once confirmed in a Bitcoin block
-ots upgrade daily/YYYY-MM-DD.ots
-
-# Verify that daily/YYYY-MM-DD.json existed prior to the anchored Bitcoin block
-ots verify daily/YYYY-MM-DD.ots daily/YYYY-MM-DD.json
-```
-
-What OpenTimestamps proves: the exact bytes of `daily/YYYY-MM-DD.json` (and therefore its signed `merkle_root_sha256`) existed no later than the timestamp of the anchored Bitcoin block, preventing silent backdating or retroactive rewriting of committed public records.
 
 ## License
 
