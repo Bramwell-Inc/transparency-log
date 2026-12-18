@@ -18,6 +18,52 @@ const COLLECTOR_BASE = (process.env.COLLECTOR_BASE || 'https://bramwell-collecto
 const JWKS_URL = process.env.JWKS_URL || 'https://bramwell.ai/.well-known/jwks.json';
 const TILE_WIDTH = 256;
 
+const OTS_HEADER_MAGIC = Buffer.from([
+  0x00, 0x4f, 0x70, 0x65, 0x6e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70, 0x73, 0x00,
+  0x00, 0x50, 0x72, 0x6f, 0x6f, 0x66, 0x00, 0xbf, 0x89, 0xe2, 0xe8, 0x84, 0xe8, 0x92, 0x94,
+]);
+const ALL_FOUR_OTS_CALENDARS = [
+  'https://alice.btc.calendar.opentimestamps.org/digest',
+  'https://bob.btc.calendar.opentimestamps.org/digest',
+  'https://finney.calendar.eternitywall.com/digest',
+  'https://ots.btc.catallaxy.com/digest',
+];
+
+async function stampAllFourCalendars(digestBuf) {
+  const results = await Promise.allSettled(
+    ALL_FOUR_OTS_CALENDARS.map(async (url) => {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/vnd.opentimestamps.v1',
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'bramwell-transparency-log/3.0',
+        },
+        body: digestBuf,
+      });
+      if (!r.ok) return null;
+      const bytes = Buffer.from(await r.arrayBuffer());
+      return bytes.length > 0 ? { url, bytes } : null;
+    }),
+  );
+  const seen = new Set();
+  const stamps = [];
+  for (const res of results) {
+    if (res.status !== 'fulfilled' || !res.value) continue;
+    const uri = res.value.bytes.toString('latin1').match(/https?:\/\/[a-z0-9._/-]+/i)?.[0]?.toLowerCase() || res.value.url;
+    if (seen.has(uri)) continue;
+    seen.add(uri);
+    stamps.push(res.value.bytes);
+  }
+  if (stamps.length === 0) return null;
+  const parts = [OTS_HEADER_MAGIC, Buffer.from([0x01]), Buffer.from([0x08]), digestBuf];
+  for (let i = 0; i < stamps.length; i++) {
+    if (i < stamps.length - 1) parts.push(Buffer.from([0xff]));
+    parts.push(stamps[i]);
+  }
+  return { buf: Buffer.concat(parts), calendarCount: stamps.length };
+}
+
 function sha256(buf) {
   return createHash('sha256').update(buf).digest();
 }
@@ -260,22 +306,35 @@ async function main() {
     writeChecked(snapTxtPath, Buffer.from(chkText, 'utf8'), { immutable: true });
   }
   const tlogOtsRes = await fetch(`${COLLECTOR_BASE}/tlog/checkpoint.ots`);
+  let otsBuf = null;
   if (tlogOtsRes.ok) {
-    const otsBuf = Buffer.from(await tlogOtsRes.arrayBuffer());
-    if (otsBuf.subarray(0, 15).toString('latin1') === '\x00OpenTimestamps') {
-      // Save immutable snapshot for this tree size if not already saved
-      const snapOtsPath = join('tlog', 'checkpoints', `tree-${nextChk.treeSize}.ots`);
-      if (!existsSync(snapOtsPath)) {
-        writeChecked(snapOtsPath, otsBuf, { immutable: true });
-      }
-      // Update top-level tlog/checkpoint.ots only when digest changes (never clobber upgraded proof for same root)
-      const topOtsPath = join('tlog', 'checkpoint.ots');
-      const sameDigest =
-        existsSync(topOtsPath) &&
-        readFileSync(topOtsPath).subarray(33, 65).equals(otsBuf.subarray(33, 65));
-      if (!sameDigest) {
-        writeChecked(topOtsPath, otsBuf);
-      }
+    const candidate = Buffer.from(await tlogOtsRes.arrayBuffer());
+    if (candidate.subarray(0, 15).toString('latin1') === '\x00OpenTimestamps') {
+      otsBuf = candidate;
+    }
+  }
+  // Ensure all 4 independent Bitcoin calendars (alice, bob, finney, catallaxy) attest the exact C2SP root
+  const existingCalendarMatches = otsBuf ? (otsBuf.toString('latin1').match(/https?:\/\/[a-z0-9._/-]+/gi) || []).length : 0;
+  if (existingCalendarMatches < 4) {
+    const fourCal = await stampAllFourCalendars(nextChk.rootHashBuf);
+    if (fourCal && fourCal.calendarCount >= existingCalendarMatches) {
+      otsBuf = fourCal.buf;
+      console.log(`[ots-4cal] anchored root ${nextChk.rootHashHex} across ${fourCal.calendarCount}/4 independent calendars`);
+    }
+  }
+  if (otsBuf) {
+    // Save immutable snapshot for this tree size if not already saved
+    const snapOtsPath = join('tlog', 'checkpoints', `tree-${nextChk.treeSize}.ots`);
+    if (!existsSync(snapOtsPath)) {
+      writeChecked(snapOtsPath, otsBuf, { immutable: true });
+    }
+    // Update top-level tlog/checkpoint.ots only when digest changes (never clobber upgraded proof for same root)
+    const topOtsPath = join('tlog', 'checkpoint.ots');
+    const sameDigest =
+      existsSync(topOtsPath) &&
+      readFileSync(topOtsPath).subarray(33, 65).equals(otsBuf.subarray(33, 65));
+    if (!sameDigest) {
+      writeChecked(topOtsPath, otsBuf);
     }
   }
   console.log(`[c2sp-verified] origin=${nextChk.origin} tree_size=${nextChk.treeSize} root=${nextChk.rootHashHex}`);
