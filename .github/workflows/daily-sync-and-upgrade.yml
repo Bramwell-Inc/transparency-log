@@ -1,0 +1,152 @@
+name: Daily Transparency Sync & OpenTimestamps Upgrade
+
+on:
+  schedule:
+    # Run after 09:00 UTC collector twin + checkpoint, then periodically to upgrade pending .ots to Bitcoin block proofs
+    - cron: '25 9,11,14,18,22 * * *'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: 'Optional YYYY-MM-DD date to sync (defaults to today & yesterday UTC)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: transparency-log-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-and-upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout transparency-log
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup Python & official opentimestamps-client
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install opentimestamps-client
+        run: python -m pip install --upgrade pip && pip install opentimestamps-client
+
+      - name: Sync signed daily checkpoints from bramwell-collector (verified against bramwell.ai JWKS)
+        env:
+          TARGET_DATE: ${{ github.event.inputs.target_date }}
+          COLLECTOR_BASE: https://bramwell-collector-production.up.railway.app
+          JWKS_URL: https://bramwell.ai/.well-known/jwks.json
+        run: |
+          node - <<'NODE'
+          const crypto = require('node:crypto');
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          function canonicalJson(value) {
+            if (value === null || typeof value !== 'object') return JSON.stringify(value);
+            if (Array.isArray(value)) {
+              return '[' + value.map((v) => (v === undefined ? 'null' : canonicalJson(v))).join(',') + ']';
+            }
+            return '{' + Object.keys(value)
+              .filter((k) => value[k] !== undefined)
+              .sort()
+              .map((k) => JSON.stringify(k) + ':' + canonicalJson(value[k]))
+              .join(',') + '}';
+          }
+
+          function verifyJws(jws, jwks, expectedPayload) {
+            const parts = String(jws || '').split('.');
+            if (parts.length !== 3) throw new Error('invalid JWS structure');
+            const [hB64, pB64, sB64] = parts;
+            const header = JSON.parse(Buffer.from(hB64, 'base64url').toString('utf8'));
+            const payload = JSON.parse(Buffer.from(pB64, 'base64url').toString('utf8'));
+            if (header.alg !== 'EdDSA') throw new Error(`unexpected alg ${header.alg}`);
+            const jwk = (jwks.keys || []).find((k) => k.kid === header.kid && k.kty === 'OKP' && k.crv === 'Ed25519');
+            if (!jwk) throw new Error(`unknown kid ${header.kid}`);
+            const pub = crypto.createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: jwk.x }, format: 'jwk' });
+            const ok = crypto.verify(null, Buffer.from(`${hB64}.${pB64}`, 'utf8'), pub, Buffer.from(sB64, 'base64url'));
+            if (!ok) throw new Error('Ed25519 signature verification failed');
+            if (canonicalJson(payload) !== canonicalJson(expectedPayload)) {
+              throw new Error('JWS payload mismatch');
+            }
+            return header.kid;
+          }
+
+          (async () => {
+            const jwksRes = await fetch(process.env.JWKS_URL);
+            if (!jwksRes.ok) throw new Error(`JWKS fetch failed: HTTP ${jwksRes.status}`);
+            const jwks = await jwksRes.json();
+
+            const now = new Date();
+            const today = now.toISOString().slice(0, 10);
+            const yesterday = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
+            const dates = process.env.TARGET_DATE ? [process.env.TARGET_DATE] : [yesterday, today];
+
+            fs.mkdirSync('daily', { recursive: true });
+            for (const date of dates) {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+              const chkRes = await fetch(`${process.env.COLLECTOR_BASE}/transparency/${date}`);
+              if (chkRes.status === 404) {
+                console.log(`[skip] ${date}: no checkpoint published yet`);
+                continue;
+              }
+              if (!chkRes.ok) throw new Error(`Checkpoint fetch failed for ${date}: HTTP ${chkRes.status}`);
+              const chk = await chkRes.json();
+              const kid = verifyJws(chk?.signature?.jws, jwks, chk?.checkpoint);
+              if (chk?.checkpoint?.public_leaf_policy !== 'daily_roots_only_no_private_or_commissioned_hashes') {
+                throw new Error(`Unexpected public_leaf_policy for ${date}`);
+              }
+              fs.writeFileSync(path.join('daily', `${date}.json`), JSON.stringify(chk, null, 2) + '\n');
+              console.log(`[verified] daily/${date}.json (kid=${kid}, leaves=${chk.checkpoint.leaf_count}, root=${chk.checkpoint.merkle_root_sha256})`);
+
+              const otsPath = path.join('daily', `${date}.ots`);
+              // Never overwrite an already-upgraded local .ots with a pending collector .ots
+              if (!fs.existsSync(otsPath)) {
+                const otsRes = await fetch(`${process.env.COLLECTOR_BASE}/transparency/${date}.ots`);
+                if (otsRes.ok) {
+                  const buf = Buffer.from(await otsRes.arrayBuffer());
+                  if (buf.subarray(0, 15).toString('latin1') !== '\x00OpenTimestamps') {
+                    throw new Error(`Invalid OTS magic header for ${date}`);
+                  }
+                  fs.writeFileSync(otsPath, buf);
+                  console.log(`[saved] daily/${date}.ots (${buf.length} bytes)`);
+                }
+              }
+            }
+          })().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          NODE
+
+      - name: Upgrade pending OpenTimestamps (.ots) proofs to confirmed Bitcoin blocks
+        run: |
+          shopt -s nullglob
+          for f in daily/*.ots; do
+            echo "=== Upgrading $f ==="
+            ots upgrade "$f" || echo "Pending or already complete for $f"
+            ots info "$f" > "${f}.info.txt" || true
+            head -n 30 "${f}.info.txt" || true
+          done
+
+      - name: Commit & push verified checkpoints and upgraded Bitcoin proofs
+        run: |
+          git config user.name "bramwell-transparency-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add daily/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          DATE_STAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          git commit -m "chore(transparency): sync checkpoints & upgrade OTS proofs (${DATE_STAMP})"
+          git push origin main
