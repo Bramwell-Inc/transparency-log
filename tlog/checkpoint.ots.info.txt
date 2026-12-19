@@ -54,4 +54,69 @@ Timestamp:
     prepend 6b25b98f
     append 16e8f95f78c6c4bc
     verify PendingAttestation('https://bob.btc.calendar.opentimestamps.org')
+    sha256
+    prepend 57c294430b23e19408ac05948a3bf8f5a059a2b9e0e3b7eb34e00a9ffb26fec2
+    sha256
+    append 2ea95b69107c047ed956ffab8490b65e220b7bcd3b1b87c8dd1a2f44c2ca52ca
+    sha256
+    append 5f15eb6b0be0412684ac6f70fd66ff9649ef5e6d63d36e16d535c0f08537c2ab
+    sha256
+    prepend 9fa4a8d05b37172928c51aa589c28c64b4b7eacacb0d26b08395ae6470819e53
+    sha256
+    prepend 219ceea913e37adeb4eb8d5f1ef714a1675684064cf3701ac775cdd3bab6f438
+    sha256
+    prepend 769414ef679faffcf88ac5a20e8a6083ffce34248917506a8e9c25d8a4bc8a1c
+    sha256
+    prepend 7b6eb7593f23d4079ba0db75e30d140d86fe0edf409478bd513beb3ae8adff31
+    sha256
+    prepend 47c51a955a17ddf3a14d275c609920ee9537a2ccddec6da6ff87792735ae0b3d
+    sha256
+    prepend 0bf3eb585b32371de17f6255b18674776a94e793bccf0863986912bf7b179939
+    sha256
+    append c45d1db573d823a6ef96c2d1fb4f6bd92b32c8cf5b6736f369bcd3ba845d622f
+    sha256
+    prepend b70e39e46513e016cc43568f03f661ad2611171f07e0a855f2df8e4e64a02eb4
+    sha256
+    prepend adcfb28e5e18482deff9034214fe08b0f619d0113470f992baaf214aae004a2c
+    sha256
+    prepend 010000000109dc42e7e183eae7b7d91fe89a1a0aeed7e7a84c9e85b9014df1847926c986380000000000feffffff0290350000000000001600143aa43120ae9940ac136a4ea3e46e1a7ee948260f0000000000000000226a20
+    append f1f60e00
+    # Transaction id 1dc9c4d15762209d83f01d96ba699fec8d49e2fb35b2239bdf8d347235be2509
+    sha256
+    sha256
+    append 8ac677c92cc44a1a27f104853b792e60986fb2b6247122438e5e09089b293c92
+    sha256
+    sha256
+    append 2f8405580584aff1a94c091f8c511bd891990dc64cb14c6a4b1f87f85c9ac517
+    sha256
+    sha256
+    prepend 56ae90e35045bf1dfb8dde2a5c6c703d9c68919b1a3110d68802107b3fd13fd3
+    sha256
+    sha256
+    append 07af2219576a7ce8275bcbc4907dd529e24d342cc076fc3f692ed5550411a006
+    sha256
+    sha256
+    prepend d97a1caba8aafef48b5d867893401b46a929af99c08144fa3fe46d9e5199c7c0
+    sha256
+    sha256
+    append c38ab03e72ca62decc0661f236b8f996ce8368fc3b74536f75b5c4f9dfeeb08a
+    sha256
+    sha256
+    prepend 9cfa076d1150d33187939c382f88918757ef94a72f0eb9ddb94e236f7faa4899
+    sha256
+    sha256
+    append 01b656f1c4b6c2820769272b28d889badd946baae54ea803e9f1611abcf4a598
+    sha256
+    sha256
+    append 4a5a43665afa475fda967349b7335d642b98fac7406f9b1590ab65d98a9cc5f8
+    sha256
+    sha256
+    append 47d2603119b846037546f998284eb6c0022128e8b3a530c7ce5a601702102e51
+    sha256
+    sha256
+    append fb689f895cc3e51e3507d845cd49e02ca4f4792245bba0ae88bafb1b390d2f76
+    sha256
+    sha256
+    verify BitcoinBlockHeaderAttestation(980722)
+    # Bitcoin block merkle root 730497fc7d7c3b5659e62f50f59b8e2decbea36eed843bf3d0ceac621c719e6a
 
