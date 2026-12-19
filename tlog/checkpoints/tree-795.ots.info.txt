@@ -1,0 +1,53 @@
+File sha256 hash: 13f4045059983a44f35f5e3bf2ad2bfade4a64ce97d655c1addabd72ea22619e
+Timestamp:
+ -> append 510a99ecb8b3b54f
+    sha256
+    append 8d07a6effc4ed058dbee63bbefa496707da419b43db1a5b1bc6e985e32113a3c
+    sha256
+    append cfc235336f3ee5f56116a39655617c9d
+    sha256
+    prepend aebb64b826e84d6824847b4ea2ec34eed6372a0c0bbb8c5a092308686e5b2359
+    sha256
+    append 9904c2f6532df9ba2d339a714cf6776abf137bf1b7bab91c5a12a4f4efc1a71d
+    sha256
+    append 3bb7b096403e763622c9d5c858e3db35f35a0af5b5883d533ce0fd34914c41b8
+    sha256
+    prepend 6b269d0f
+    append 5fe9774a8d92f901
+    verify PendingAttestation('https://bob.btc.calendar.opentimestamps.org')
+ -> append 66cd05e46b889ab683fce17834a6ccb1
+    sha256
+    prepend 5c63ef069ab1cd334b5fbab20c1da8c19ab68b8f6b1a50fa99a90e374972733f
+    sha256
+    prepend 89130462021ffdb48b9b5a258bb3e6c2dae51f122b9a35cb652dc39a7805cdda
+    sha256
+    append e83069af05b6042846f8739a18c5e908e3cfdc286609834ed1d895cd00a0f986
+    sha256
+    prepend 6b269d0e
+    append 83dfc1f9682342d4
+    verify PendingAttestation('https://finney.calendar.eternitywall.com')
+ -> append d3dea7e8c2428736
+    sha256
+    append b6e2f479387580e0cd5d6293895886b6
+    sha256
+    append a1c77baeb45667a6cf5e02bb9211dd1a7ec440c8c21fb6b98dc39adf48441261
+    sha256
+    append d8757309bd497382ae77f1918a443fc78abdc80eea995eeab27cd4eb89687f62
+    sha256
+    append c922c35a432fe38529bd183a1073b38412e1e576615012924ceb973a2682cdba
+    sha256
+    prepend 6b269d0f
+    append 48908b78fab4f9d9
+    verify PendingAttestation('https://alice.btc.calendar.opentimestamps.org')
+ -> append e5ba273ffc438daec5feffb3ad17a85f
+    sha256
+    append 5a9892eb2a3a57bf3c3c3931786a11f914366b00067ea79d786f2bd5b45a706c
+    sha256
+    append 15f70b500c17bb537e6bd2c567554ca3af26942ee51295663b14d3bc23143af6
+    sha256
+    append ad20287b3225f2b80e2b40d7351d8c212c39844ee33d926858407d89b100da14
+    sha256
+    prepend 6b269d0e
+    append 10d4c14fc6b1e432
+    verify PendingAttestation('https://btc.calendar.catallaxy.com')
+
