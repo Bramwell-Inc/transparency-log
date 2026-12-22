@@ -1,0 +1,53 @@
+File sha256 hash: 76852dab8322603aaeef21e8214bde8d3c07c0dd12e78ffb7daeac991befd267
+Timestamp:
+ -> append 16b230fb026646c93e942a15b520ef5c
+    sha256
+    append 742d803b9738ab6014a269efe39235f3062adbbfc7f7a0b0e18aac71f98cc943
+    sha256
+    append c4f068495ffc61fb30f77aad5c70a19fa07bff8585f59e6045a5e57bc779adc3
+    sha256
+    append dd3b4199197841e5c365944671dc264da89b83611c45370f1a016863f1fd0841
+    sha256
+    append 406a1636e204f1aefed98e1c5bb06f0b673427d84e11f3bc275637eec160882d
+    sha256
+    prepend 6b2aac76
+    append ec31baa5dbe7efd9
+    verify PendingAttestation('https://finney.calendar.eternitywall.com')
+ -> append 3c0d96d1fe5e50e8
+    sha256
+    append d14be7199c51358989e523405d381dd1b1c5e5df65c46c78285d2e378c8de4b3
+    sha256
+    append 65499c3fc486ad1e153d66bf741b4fe65f1653633a57fdcbe5fc555ed109a6d4
+    sha256
+    append aa63c141609f9a25ee654cbe2ffcd0a7
+    sha256
+    append 395c260b99349bc1e2a53892824931914eb97e3ea3e91817918c9e47187edebc
+    sha256
+    append cc8c4db1b1abbbede1b92b0a228cd774dfd1edcff006f1f90f23007352991eed
+    sha256
+    append 903250ba6d27cbc3c52300eadd82fab8e765e70b336b34bee6a16c27f8cb04de
+    sha256
+    prepend 6b2aac76
+    append c73b23a6108f5703
+    verify PendingAttestation('https://alice.btc.calendar.opentimestamps.org')
+ -> append 857e790db01e25468978f722f537774b
+    sha256
+    prepend f5eb028ca1737561f1faf57b8abbf0a3053425b6077f630d732c2941aba8167c
+    sha256
+    prepend 6b2aac75
+    append 9b25b33e79dd391f
+    verify PendingAttestation('https://btc.calendar.catallaxy.com')
+ -> append e9168745750daef7
+    sha256
+    append 8de35d103c2bafc96524305859b18e80
+    sha256
+    append 4ac634adef156bf1a81e300d3b23036240214b2b5facc1d8a3dc3a6799e98bcf
+    sha256
+    append b88e09745d93fb5f3d5e2aab0b76dd7ddbc946ec85225100cda436481168d821
+    sha256
+    prepend aac267bb6e6f8235b78181cf91a3341fd470e424b5a181191c488891cfb224de
+    sha256
+    prepend 6b2aac76
+    append 61e3f3deeccfb305
+    verify PendingAttestation('https://bob.btc.calendar.opentimestamps.org')
+
