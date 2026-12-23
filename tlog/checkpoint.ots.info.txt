@@ -1,59 +1,55 @@
-File sha256 hash: aae68419a493097aa39a57d0b039dff5ed51d2d13bd9535128e031f8c9b4c06c
+File sha256 hash: 644df5cb7cbfa5396b81af7ffb2186737b2880efc0170b0c52f44f2c1d5809e8
 Timestamp:
- -> append 128283bf8fba2ea3
+ -> append 5c26f2518d679531
     sha256
-    prepend 08dddefbda643a23c2740b945e18d7d06ac7b40cce4d784aa2765b3ea1e5a8f0
+    append e486f771b88e67770d298352ac09dc54
     sha256
-    prepend d58f5f9c1da6b9ff38630c868a4e183e41bf720cfae2995b3dd4692d9b72671a
+    prepend 6cb135712c921ee70505e4e327e0c54515a37d84e20eedef6ef546515c3d1f14
     sha256
-    append 36b589eca710c7cfc15f00eee2b376b8
+    append 7f6491ce16da3de95e0d02b780737955a9d17d40be971fc0a1e9f651e7fc9da4
     sha256
-    prepend c79394f5554328a8253de9e94b8b818548a42a11a261e80423fa26964929e32a
+    prepend 28a998381c70e20046361fdeba99620b8ed222f66791f24eb2b5d103f8f1e57b
     sha256
-    append 564ea1364e694bbbeac6d6cf9532927f8caa120b4cc068454d546a76d302d36a
-    sha256
-    append dc5989b0d3ed594787b02ffd8457cbbcbb8d6afea9c0139efc61abe87c277671
-    sha256
-    prepend 6b2b0602
-    append 87b1ef40ac3d8b5d
+    prepend 6b2bfacc
+    append 5fc1bd29f873ab07
     verify PendingAttestation('https://bob.btc.calendar.opentimestamps.org')
- -> append 2457d3995579f27533bfaaa9a49670cd
+ -> append 66a4a49ed7aebd01
     sha256
-    append 018ce00735e761ea729f2b6ff422e272f2dcbb85e0f54cdd2de63b7eda72dcae
+    append 649ac4aa3a6d3c73fd8f83329e2dc11b
     sha256
-    prepend 1f3397db8330016794fc72a6d675af3d5937333827faf6b7d5920dabe5b3913c
+    append c72b4a775c80c4ac117b6d11cbb486589d99fed3bb80431939faae7cc041deaa
     sha256
-    prepend f9bcd9750664751b86d84015978c9bdbfd0014911996f5ba5f6f2490b52fa3ab
+    append 5f304af91d273ca46bf93e47d64492fab02801d989ad243f5f0b9281209db6c1
     sha256
-    prepend 6b2b0601
-    append fcf5bd09af2d31f2
-    verify PendingAttestation('https://finney.calendar.eternitywall.com')
- -> append 7b7d4d699251189e
+    prepend adb2d62af1dcd6c867b0c4bdc4bb4392406dd6aabaa339fc1221f3c5e2a46a3c
     sha256
-    prepend 399c0fcea1e87339960893efc02acce37aea624ccff650c083d761ec8508e5a7
+    append e178428fe6abd085d4e31ec546dd22e42d05224e19703891527985c6bc36aa23
     sha256
-    append 55f9dc0d23d42c360e47df1cf800a3c3
-    sha256
-    prepend 743f25796758c81f1e32240540c53da64fdc9656349c3be1b55444cbb9f63f8c
-    sha256
-    prepend df57c4839b1dcecc5a7e3f7fa0ecb6c1a30fcccb7bf96b1cb7f22cb9afc115ee
-    sha256
-    append 73f4c47a51576de4c31934a177ee1c7eb608e12d3e37eef0f57dd73eeaa04bcb
-    sha256
-    prepend 6b2b0601
-    append 02c9ca5d4641f574
+    prepend 6b2bfacc
+    append 2030f4b9cd4dc661
     verify PendingAttestation('https://alice.btc.calendar.opentimestamps.org')
- -> append eba41068159d08b431fe31a3efdf8a34
+ -> append 8a17407b600ae5c474695381836b1fa0
     sha256
-    prepend f77ea57a65e101f4f56f84b7c88394f70cce5bf3b2ae99c98c94036918bb6fdb
+    prepend 115ca666f537c8fb3a5a3a456ffec9faaa4cb3fdc6d0e3493469f8c1f0e07458
     sha256
-    prepend 040cf594924de29b82e225136ea61c1ed09fe41391e057d498be4d313850c607
+    prepend ff076e24d196968da58cda64747c4a98f73b4643a88f1d44c2196692e388e164
     sha256
-    prepend 1be7eebbbc79d1608c05ea1bbf521c077d3279c1481a96fa52c41063ea60d746
+    append b5013cff04d22e9668faedaf6bd75057fd3f9afafbef1839c8cb47885e31667f
     sha256
-    append 7c5bee792d2e43ea96919642d180c868f69b7e0504e294c035a341aa7ac7650a
+    prepend 6b2bfacc
+    append 3e7c73dec5f89879
+    verify PendingAttestation('https://finney.calendar.eternitywall.com')
+ -> append c2ece2ba211b61b5817a0637d632d38b
     sha256
-    prepend 6b2b0601
-    append 3caca55eb178cf51
+    prepend e0204c78458762cfcd9523ebe8232a06b424919e7df3ec02ea2f553c084806ce
+    sha256
+    prepend 9cd75ed7b872d9dac604516d840946dfa917e379754f035edf19833745ffe988
+    sha256
+    append 361ad1a6a2a9a6ad0129370166b424dc37f8496c3100d54a4169519746f0fdf4
+    sha256
+    append 6c9b86691ca56fab8d8b2e105facbb3e4406038e6ba083c7902dd931f735e482
+    sha256
+    prepend 6b2bfacc
+    append 9e247d9f8782cff2
     verify PendingAttestation('https://btc.calendar.catallaxy.com')
 
