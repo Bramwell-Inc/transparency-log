@@ -1,0 +1,43 @@
+File sha256 hash: fb35aa9d9825d6b48c75e44ca698507ff2eb866a9a2f62d6362c2235258dfffa
+Timestamp:
+ -> append 40351fd2edcbc40b5d33a6157f839916
+    sha256
+    prepend 839ed6a4b20ba0fbb7c29fbe492f4c2f62bddfe307d02a06ed03a65eed9a93bf
+    sha256
+    prepend b0397daac14de4063acd1b69521f6962a9ab87fd8786c95bf524fbdc9af6a635
+    sha256
+    prepend 6b33ed39
+    append 957de9c04190ab27
+    verify PendingAttestation('https://btc.calendar.catallaxy.com')
+ -> append 76c18c392d41d76d
+    sha256
+    append 72bf39e41b50d1ad1fb8d3abecd50bd9
+    sha256
+    prepend 9f342f29cebdc66777450c0508e9e841c0b856542987459eb8d97d56c9336ab5
+    sha256
+    prepend 8e4c02ea1f1526d2eee421eff2237b0c37bc42906a73cbd21ae64cf72df5a327
+    sha256
+    append c8c45425f080d8b4632bac9ea58dbccb1394bf82e514f71c00fc690a122d2f56
+    sha256
+    prepend 6b33ed3a
+    append cdf2f650deebfb25
+    verify PendingAttestation('https://bob.btc.calendar.opentimestamps.org')
+ -> append a5765ee419287da9
+    sha256
+    append 8a7ad198a3da3fa6acfb87f6e2ba131e
+    sha256
+    prepend 63cb27f504352418191d7aadf08407db6bf16a234452a386bf4c4eef71058f63
+    sha256
+    append 21ada4d5a1f70fc24491de587c6957123f548da416454055dbc396bc7f2f5644
+    sha256
+    prepend 6b33ed3a
+    append 59a6a3f3adc96adb
+    verify PendingAttestation('https://alice.btc.calendar.opentimestamps.org')
+ -> append e6c446f61af289f123e0fa999d2459c1
+    sha256
+    prepend 422e58cad465197884203e9c96832b68e98fe4ee9cc73132e775a44721c03f05
+    sha256
+    prepend 6b33ed39
+    append c74961af47386cef
+    verify PendingAttestation('https://finney.calendar.eternitywall.com')
+
