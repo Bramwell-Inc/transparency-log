@@ -1,0 +1,30 @@
+File sha256 hash: 276a9655937643fbed3b370e5afdca142d2bc29123e3df8613abc8d36a686a4a
+Timestamp:
+ -> append 0ae07844e93966e0
+    sha256
+    append b831f97a5827e6441d8d1283b5e38d7b
+    sha256
+    prepend 59adb27decccfec77ebb33d0b28cb640fa39c3b6d09a3b5a552cc539567997eb
+    sha256
+    prepend 6b33345a
+    append 4a49b1d830079c90
+    verify PendingAttestation('https://alice.btc.calendar.opentimestamps.org')
+ -> append 1a08bb33ef0643e19e686ea0ec63b88b
+    sha256
+    prepend b40aeff1373d0e6e26a35334477b0cc6ee1e9900553bcc68663b5d6212522ff5
+    sha256
+    append 1975c9df4ec367563f2929368b49af88d5c4a94f9f74305202f1a76c0cb4826d
+    sha256
+    prepend 6b33345a
+    append 534312b932c7a4e0
+    verify PendingAttestation('https://finney.calendar.eternitywall.com')
+ -> append f30596ec6b1e6dbf1427b799ec1603a4
+    sha256
+    append 91ead48ca7888f47ce052126c65f353132bd82500dcc9f560b7818f1846661ba
+    sha256
+    prepend 36c6ee2f7f9ca20ba1b103729a462625dbbd00fa3c5f41c846d1a534f1060e04
+    sha256
+    prepend 6b33345b
+    append 24270048659d888a
+    verify PendingAttestation('https://btc.calendar.catallaxy.com')
+
